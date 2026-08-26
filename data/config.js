@@ -9,7 +9,7 @@ window.STORE_CONFIG = {
   /* Nome que aparece no email e no rodapé */
   storeName: "BON SAMPLE STORE",
 
-  apiUrl: "https://script.google.com/macros/s/AKfycbxGxCeJsL6hvZG8mDyEmJsoKF_k2r8kFlEBPlPQwWPD8HtNdBaCXIkivr8koFVXs1zQkQ/exec",
+  apiUrl: "https://script.google.com/macros/s/AKfycbzhWxHoVz-yDgO4QG9j7Lapgp4rgTDQFj1laGOk9cnPdajbSS3ie3dma_caMbblcvLJdA/exec",
 
   /* --------------------------------------------------------
      Endereço do site principal do BONBAP.

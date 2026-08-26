@@ -43,10 +43,26 @@ var CONFIG = {
   COOLDOWN_SEGUNDOS: 40,   // intervalo mínimo entre dois pedidos do mesmo email
   LIMITE_DIARIO: 25,       // pedidos por email por dia
 
-  /* Senha para usar as funções de administrador via URL (?token=...).
+  /* Senha do painel, usada na aba DOWNLOADS.
      Troque por qualquer coisa difícil de adivinhar. */
   ADMIN_TOKEN: 'troque-isto-por-algo-secreto'
 };
+
+
+/* ═══════════════════════════════════════════════════════════════════
+   ATUALIZANDO O SCRIPT?
+
+   Tudo daqui para BAIXO é código. Tudo daqui para CIMA é a sua
+   configuração.
+
+   Para atualizar sem perder o que você preencheu:
+     1. no editor do Google, clique nesta linha
+     2. Ctrl+Shift+End  (seleciona daqui até o fim)
+     3. cole o código novo por cima
+     4. Implantar → Gerenciar implantações → ✏️ → Versão: Nova versão
+
+   O CONFIG lá em cima fica intacto.
+   ═══════════════════════════════════════════════════════════════════ */
 
 
 /* =========================================================

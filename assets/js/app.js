@@ -708,20 +708,31 @@
   }
 
   /**
-   * Sem nada guardado, as janelas ocupam a área toda: o rack em cima
-   * e os detalhes logo abaixo, sem sobrar buraco.
+   * Layout inicial em cascata, como o FL faz: a lista atrás, os detalhes
+   * na frente e deslocados. Esticar as janelas de ponta a ponta enche a
+   * tela mas deforma a composição — e a onda vira um borrão largo.
    */
   function layoutPadrao() {
     if (ehCelular()) return;
     var ws = $('#workspace');
-    var margem = 18, vao = 12;
-    var larg = Math.max(560, ws.clientWidth - margem * 2);
-    var altura = ws.clientHeight - margem * 2 - vao;
-    var altRack = Math.max(220, Math.round(altura * 0.58));
-    var altDet = Math.max(250, altura - altRack);
+    var L = ws.clientWidth, A = ws.clientHeight;
 
-    aplicarGeometria($('#winRack'), margem, margem, larg, altRack);
-    aplicarGeometria($('#winPiano'), margem, margem + altRack + vao, larg, altDet);
+    function preso(valor, minimo, maximo) {
+      return Math.max(minimo, Math.min(valor, maximo));
+    }
+
+    var rackX = 24, rackY = 20;
+    var rackL = preso(Math.round(L * 0.66), 560, 1120);
+    var rackA = preso(Math.round(A * 0.66), 260, 620);
+
+    var detL = preso(Math.round(L * 0.76), 620, 1280);
+    var detA = preso(Math.round(A * 0.80), 300, 700);
+    /* desloca para a direita e para baixo, sem deixar sair da área */
+    var detX = preso(rackX + Math.round(L * 0.13), rackX, Math.max(rackX, L - detL - 16));
+    var detY = preso(rackY + Math.round(A * 0.14), rackY, Math.max(rackY, A - detA - 14));
+
+    aplicarGeometria($('#winRack'), rackX, rackY, rackL, rackA);
+    aplicarGeometria($('#winPiano'), detX, detY, detL, detA);
     pintarTodas();
   }
 

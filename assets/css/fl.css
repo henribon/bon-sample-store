@@ -757,7 +757,9 @@ body{
 
 /* a escala vira apenas consulta */
 .kb-escala{ margin-bottom:2px; }
-.kb-escala .kb{ height:52px; }
+/* Teclado de uma oitava: sem teto de largura as teclas ficam mais largas
+   que altas e param de parecer um piano. */
+.kb-escala .kb{ height:86px; max-width:392px; }
 .kb.readonly .kb-key{ cursor:default; pointer-events:none; }
 
 
@@ -824,6 +826,24 @@ body{
 #brFundo{
   position:fixed; inset:0; z-index:199;
   background:rgba(8,8,10,.6);
+}
+
+/* =========================================================
+   TELA MÉDIA — a barra não cabe inteira entre 900 e 1150px
+   ========================================================= */
+@media (max-width: 1150px){
+  .tb-cpu{ display:none; }          /* o contador já aparece no rodapé do browser */
+  .tb-sep{ display:none; }
+  .tb-group{ padding:0 6px; }
+  .lcd{ min-width:56px; padding:3px 7px; }
+  .lcd-pos{ min-width:88px; }
+  .win-btn{ padding:7px 9px; letter-spacing:.08em; }
+  .site-link{ padding:7px 9px; margin-right:4px; }
+}
+
+@media (max-width: 1000px){
+  .fl-logo-text{ display:none; }    /* fica só a marca laranja */
+  .lcd-val{ font-size:15px; }
 }
 
 /* =========================================================
@@ -899,6 +919,7 @@ body{
   .pitch-cx{ width:100%; }
   .pt-tick{ height:30px; }
   .pitch-box{ height:48px; }
+  .kb-escala .kb{ max-width:none; height:78px; }
 }
 
 @media (max-width: 420px){

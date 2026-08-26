@@ -60,7 +60,8 @@ O play **não fica em loop** por padrão. Se quiser repetir, tem o botão ⟳ no
 
 **No computador**, as janelas são arrastáveis e **redimensionáveis** pela alcinha do canto
 inferior direito. O tamanho e a posição ficam guardados no navegador, então a loja abre
-do jeito que você deixou. Sem nada guardado, as janelas se ajustam para ocupar a tela toda.
+do jeito que você deixou. Sem nada guardado, elas abrem em cascata — a lista atrás, os
+detalhes deslocados na frente — em vez de esticadas de ponta a ponta.
 
 **No celular**, as pastas viram uma gaveta no botão de traços (☰) e os detalhes do sample
 abrem **por cima** da lista, em tela cheia, com botão de fechar.
@@ -173,9 +174,21 @@ apiUrl: "https://script.google.com/macros/s/AKfycb....../exec",
 
 Faça commit, suba, e o botão de download passa a enviar email de verdade.
 
-> **Toda vez que mudar o código do script**, use *Implantar → Gerenciar implantações →
-> ✏️ → Versão: Nova versão*. Se criar uma implantação nova do zero, a URL muda e você
-> precisa atualizar o `config.js`.
+### Atualizando o script depois
+
+O Apps Script roda uma **cópia** do `Codigo.gs` que vive no Google — mudar o arquivo
+aqui no repositório não muda nada lá. Quando eu ajustar o backend, faça assim:
+
+1. No editor do Google, clique na linha do divisor `ATUALIZANDO O SCRIPT?`
+2. **Ctrl+Shift+End** — seleciona daquela linha até o fim do arquivo
+3. Cole o código novo por cima (tudo a partir do divisor, no arquivo daqui)
+4. **Ctrl+S** para salvar
+5. **Implantar → Gerenciar implantações → ✏️ → Versão: Nova versão → Implantar**
+
+O bloco `CONFIG`, que fica acima do divisor, não é tocado — suas configurações continuam lá.
+
+> Use sempre *Gerenciar implantações → Nova versão*. Se criar uma implantação nova do
+> zero, a URL muda e você precisa atualizar o `config.js` também.
 
 ### 3.7. Limpeza automática (opcional)
 
