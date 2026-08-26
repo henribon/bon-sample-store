@@ -9,15 +9,7 @@ window.STORE_CONFIG = {
   /* Nome que aparece no email e no rodapé */
   storeName: "BON SAMPLE STORE",
 
-  /* --------------------------------------------------------
-     URL do seu Google Apps Script (o "backend").
-     Você pega isso no passo 4 do README.md — vai ser algo como:
-     https://script.google.com/macros/s/AKfycb....../exec
-
-     Enquanto estiver vazio, o site roda em MODO DEMO:
-     o formulário funciona mas nenhum email é enviado de verdade.
-     -------------------------------------------------------- */
-  apiUrl: "",
+  apiUrl: "https://script.google.com/macros/s/AKfycbxGxCeJsL6hvZG8mDyEmJsoKF_k2r8kFlEBPlPQwWPD8HtNdBaCXIkivr8koFVXs1zQkQ/exec",
 
   /* --------------------------------------------------------
      Endereço do site principal do BONBAP.
