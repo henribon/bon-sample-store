@@ -37,6 +37,34 @@
     return s.key + (s.scale === 'Menor' ? 'm' : '');
   }
 
+  /**
+   * Arraste de ponteiro. Tenta capturar o ponteiro (o jeito certo, que
+   * segue o cursor para fora do elemento) e, se o navegador recusar,
+   * escuta na janela — assim o gesto nunca fica pela metade.
+   */
+  function arrastar(el, e, aoMover, aoSoltar) {
+    var capturou = false;
+    try { el.setPointerCapture(e.pointerId); capturou = true; }
+    catch (err) { /* sem captura: os listeners abaixo dão conta */ }
+
+    var alvo = capturou ? el : window;
+
+    function mover(ev) { aoMover(ev); }
+    function soltar(ev) {
+      alvo.removeEventListener('pointermove', mover);
+      alvo.removeEventListener('pointerup', soltar);
+      alvo.removeEventListener('pointercancel', soltar);
+      if (capturou) {
+        try { el.releasePointerCapture(ev.pointerId); } catch (err) { /* já solto */ }
+      }
+      if (aoSoltar) aoSoltar(ev);
+    }
+
+    alvo.addEventListener('pointermove', mover);
+    alvo.addEventListener('pointerup', soltar);
+    alvo.addEventListener('pointercancel', soltar);
+  }
+
   /* ================= HINT BAR ================= */
   var hintText = $('#hintText');
   var dicaPadrao = hintText.textContent;
@@ -105,7 +133,21 @@
     state.category = node.getAttribute('data-cat');
     renderBrowser();
     renderRack();
+    abrirPastas(false);           /* escolheu a pasta, fecha a gaveta */
   });
+
+  /* ---- gaveta de pastas (só existe no celular) ---- */
+  function abrirPastas(abrir) {
+    $('#browser').classList.toggle('aberto', abrir);
+    $('#brFundo').classList.toggle('hidden', !abrir);
+    $('#btnPastas').setAttribute('aria-expanded', abrir ? 'true' : 'false');
+    document.body.classList.toggle('gaveta-aberta', abrir);
+  }
+
+  $('#btnPastas').addEventListener('click', function () {
+    abrirPastas(!$('#browser').classList.contains('aberto'));
+  });
+  $('#brFundo').addEventListener('click', function () { abrirPastas(false); });
 
   $('#searchInput').addEventListener('input', function (e) {
     state.search = e.target.value.toLowerCase().trim();
@@ -466,27 +508,20 @@
       if (e.target.closest('[data-pitch-delta]')) return;   /* as setas se viram sozinhas */
       e.preventDefault();
       var ultimoY = e.clientY, sobra = 0, mudou = false;
-      cx.setPointerCapture(e.pointerId);
       cx.classList.add('arrastando');
 
-      function mover(ev) {
+      arrastar(cx, e, function (ev) {
         sobra += ultimoY - ev.clientY;      /* para cima sobe o tom */
         ultimoY = ev.clientY;
         var passos = (sobra / PX_POR_SEMITOM) | 0;
         if (!passos) return;
         sobra -= passos * PX_POR_SEMITOM;
         if (mudarPitch(state.transpose + passos, false)) mudou = true;
-      }
-      function soltar(ev) {
-        cx.releasePointerCapture(ev.pointerId);
+      }, function () {
         cx.classList.remove('arrastando');
-        cx.removeEventListener('pointermove', mover);
-        cx.removeEventListener('pointerup', soltar);
         var s = byId(state.selected);
         if (mudou && s) tocarNoPitch(s);     /* so toca quando solta */
-      }
-      cx.addEventListener('pointermove', mover);
-      cx.addEventListener('pointerup', soltar);
+      });
     });
   }
 
@@ -614,7 +649,13 @@
   document.addEventListener('keydown', function (e) {
     if (e.target.matches('input, textarea')) return;
     if (e.code === 'Space') { e.preventDefault(); $('#btnPlay').click(); }
-    if (e.key === 'Escape' && !$('#modalOverlay').classList.contains('hidden')) fecharModal();
+    if (e.key === 'Escape') {
+      if (!$('#modalOverlay').classList.contains('hidden')) fecharModal();
+      else if ($('#browser').classList.contains('aberto')) abrirPastas(false);
+      else if (ehCelular() && !$('#winPiano').classList.contains('hidden')) {
+        mostrarJanela('piano', false);
+      }
+    }
   });
 
   /* ---- knob de volume ---- */
@@ -634,25 +675,116 @@
     el.addEventListener('pointerdown', function (e) {
       e.preventDefault();
       var ultimoY = e.clientY;
-      el.setPointerCapture(e.pointerId);
-      function mover(ev) {
+      arrastar(el, e, function (ev) {
         var dy = ev.clientY - ultimoY;
         ultimoY = ev.clientY;
         if (dy) aoMover(dy);
-      }
-      function soltar(ev) {
-        el.releasePointerCapture(ev.pointerId);
-        el.removeEventListener('pointermove', mover);
-        el.removeEventListener('pointerup', soltar);
-      }
-      el.addEventListener('pointermove', mover);
-      el.addEventListener('pointerup', soltar);
+      });
     });
   }
 
   /* ================= JANELAS ================= */
   var JANELAS = { rack: '#winRack', piano: '#winPiano', about: '#winAbout' };
   var zTopo = 10;
+
+  function ehCelular() { return window.matchMedia('(max-width: 900px)').matches; }
+
+  /* ---- geometria: guardar e recuperar ---- */
+  function guardarJanela(win) {
+    if (ehCelular() || !win.id) return;
+    try {
+      localStorage.setItem('bss_janela_' + win.id, JSON.stringify({
+        left: win.style.left, top: win.style.top,
+        width: win.style.width, height: win.style.height
+      }));
+    } catch (e) { /* navegador sem storage: só não lembra */ }
+  }
+
+  function aplicarGeometria(win, x, y, larg, alt) {
+    win.style.left = Math.round(x) + 'px';
+    win.style.top = Math.round(y) + 'px';
+    win.style.width = Math.round(larg) + 'px';
+    win.style.height = Math.round(alt) + 'px';
+  }
+
+  /**
+   * Sem nada guardado, as janelas ocupam a área toda: o rack em cima
+   * e os detalhes logo abaixo, sem sobrar buraco.
+   */
+  function layoutPadrao() {
+    if (ehCelular()) return;
+    var ws = $('#workspace');
+    var margem = 18, vao = 12;
+    var larg = Math.max(560, ws.clientWidth - margem * 2);
+    var altura = ws.clientHeight - margem * 2 - vao;
+    var altRack = Math.max(220, Math.round(altura * 0.58));
+    var altDet = Math.max(250, altura - altRack);
+
+    aplicarGeometria($('#winRack'), margem, margem, larg, altRack);
+    aplicarGeometria($('#winPiano'), margem, margem + altRack + vao, larg, altDet);
+    pintarTodas();
+  }
+
+  var layoutProprio = false;
+
+  function restaurarJanelas() {
+    if (ehCelular()) return false;
+    var ws = $('#workspace');
+    var achou = false;
+
+    ['winRack', 'winPiano'].forEach(function (id) {
+      var win = $('#' + id);
+      var g;
+      try { g = JSON.parse(localStorage.getItem('bss_janela_' + id) || 'null'); }
+      catch (e) { g = null; }
+      if (!g || !g.width) return;
+
+      var larg = Math.min(parseInt(g.width, 10) || 0, ws.clientWidth - 20);
+      var alt = Math.min(parseInt(g.height, 10) || 0, ws.clientHeight - 20);
+      if (larg < 380 || alt < 160) return;
+
+      /* se a tela encolheu, traz a janela de volta para dentro */
+      var x = Math.max(0, Math.min(parseInt(g.left, 10) || 0, ws.clientWidth - larg - 8));
+      var y = Math.max(0, Math.min(parseInt(g.top, 10) || 0, ws.clientHeight - 80));
+      aplicarGeometria(win, x, y, larg, alt);
+      achou = true;
+    });
+
+    return achou;
+  }
+
+  /* ---- alcinha de redimensionar ---- */
+  $$('[data-resize]').forEach(function (alca) {
+    alca.addEventListener('pointerdown', function (e) {
+      if (ehCelular()) return;
+      e.preventDefault();
+      e.stopPropagation();
+
+      var win = $('#' + alca.getAttribute('data-resize'));
+      var ws = $('#workspace');
+      var r = win.getBoundingClientRect();
+      var x0 = e.clientX, y0 = e.clientY, w0 = r.width, h0 = r.height;
+      var pendente = false;
+
+      aoFrente(win);
+
+      arrastar(alca, e, function (ev) {
+        var larg = Math.max(420, Math.min(w0 + (ev.clientX - x0), ws.clientWidth - win.offsetLeft));
+        var alt = Math.max(170, h0 + (ev.clientY - y0));
+        win.style.width = Math.round(larg) + 'px';
+        win.style.height = Math.round(alt) + 'px';
+
+        if (!pendente) {          /* as ondas precisam ser redesenhadas no tamanho novo */
+          pendente = true;
+          requestAnimationFrame(function () { pendente = false; pintarTodas(); });
+        }
+      }, function () {
+        layoutProprio = true;
+        guardarJanela(win);
+        pintarTodas();
+      });
+    });
+  });
 
   function mostrarJanela(nome, ligar) {
     var el = $(JANELAS[nome]);
@@ -663,6 +795,11 @@
       if (b.getAttribute('data-window') === nome) b.classList.toggle('active', visivel);
     });
     if (visivel) { aoFrente(el); pintarTodas(); }
+
+    /* no celular os detalhes cobrem a tela: trava o rolar de trás */
+    if (nome === 'piano') {
+      document.body.classList.toggle('detalhes-abertos', visivel && ehCelular());
+    }
   }
 
   function aoFrente(el) { el.style.zIndex = ++zTopo; }
@@ -687,19 +824,14 @@
       aoFrente(janela);
       var r = janela.getBoundingClientRect(), rw = ws.getBoundingClientRect();
       var dx = e.clientX - r.left, dy = e.clientY - r.top;
-      barra.setPointerCapture(e.pointerId);
 
-      function mover(ev) {
+      arrastar(barra, e, function (ev) {
         janela.style.left = Math.max(0, ev.clientX - rw.left - dx + ws.scrollLeft) + 'px';
         janela.style.top = Math.max(0, ev.clientY - rw.top - dy + ws.scrollTop) + 'px';
-      }
-      function soltar(ev) {
-        barra.releasePointerCapture(ev.pointerId);
-        barra.removeEventListener('pointermove', mover);
-        barra.removeEventListener('pointerup', soltar);
-      }
-      barra.addEventListener('pointermove', mover);
-      barra.addEventListener('pointerup', soltar);
+      }, function () {
+        layoutProprio = true;
+        guardarJanela(janela);
+      });
     });
     barra.parentElement.addEventListener('pointerdown', function () {
       aoFrente(barra.parentElement);
@@ -846,7 +978,12 @@
   var timerResize;
   window.addEventListener('resize', function () {
     clearTimeout(timerResize);
-    timerResize = setTimeout(pintarTodas, 120);
+    timerResize = setTimeout(function () {
+      /* quem nunca mexeu nas janelas ganha o layout recalculado */
+      if (!layoutProprio) layoutPadrao();
+      pintarTodas();
+      if (!ehCelular()) abrirPastas(false);
+    }, 140);
   });
 
   /* ================= INÍCIO ================= */
@@ -856,6 +993,8 @@
     .then(function () {
       renderBrowser();
       renderRack();
+      layoutProprio = restaurarJanelas();
+      if (!layoutProprio) layoutPadrao();
       if (state.samples.length) selecionar(state.samples[0].id, false);
       hint('Clique na forma de onda para ouvir. Clique no nome para ver os detalhes.');
     })

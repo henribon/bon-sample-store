@@ -15,6 +15,11 @@
 
 <!-- ============ BARRA SUPERIOR ============ -->
 <header id="toolbar">
+  <button class="tb-menu" id="btnPastas" aria-label="Mostrar as pastas"
+          aria-expanded="false" data-hint="Mostrar as pastas">
+    <span></span><span></span><span></span>
+  </button>
+
   <div class="tb-group tb-logo">
     <div class="fl-logo">
       <span class="fl-logo-mark">B</span>
@@ -85,6 +90,8 @@
 <!-- ============ CORPO ============ -->
 <main id="desktop">
 
+  <div id="brFundo" class="hidden"></div>
+
   <aside id="browser">
     <div class="br-title">BROWSER</div>
     <div class="br-search">
@@ -100,7 +107,7 @@
   <section id="workspace">
 
     <!-- ---------- CHANNEL RACK ---------- -->
-    <div class="fl-window" id="winRack" style="left:24px; top:16px; width:756px;">
+    <div class="fl-window redimensionavel" id="winRack">
       <div class="fl-titlebar" data-drag="winRack">
         <span class="tb-icon rack"></span>
         <span class="fl-title">Samples</span>
@@ -120,10 +127,11 @@
           <span class="rack-tip">Clique na onda para ouvir de qualquer ponto · <b>↓</b> recebe o arquivo original por email</span>
         </div>
       </div>
+      <span class="fl-resize" data-resize="winRack" title="Arraste para redimensionar"></span>
     </div>
 
     <!-- ---------- PIANO ROLL / DETALHES ---------- -->
-    <div class="fl-window hidden" id="winPiano" style="left:150px; top:392px; width:800px;">
+    <div class="fl-window redimensionavel hidden" id="winPiano">
       <div class="fl-titlebar" data-drag="winPiano">
         <span class="tb-icon piano"></span>
         <span class="fl-title">Detalhes do sample</span>
@@ -135,6 +143,7 @@
       <div class="fl-window-body piano-body" id="pianoBody">
         <div class="si-empty">Clique no nome de um sample na lista ao lado.</div>
       </div>
+      <span class="fl-resize" data-resize="winPiano" title="Arraste para redimensionar"></span>
     </div>
 
     <!-- ---------- SOBRE ---------- -->

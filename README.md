@@ -58,6 +58,13 @@ De quebra, o visitante nunca baixa 9 MB só para ouvir 10 segundos.
 
 O play **não fica em loop** por padrão. Se quiser repetir, tem o botão ⟳ no topo.
 
+**No computador**, as janelas são arrastáveis e **redimensionáveis** pela alcinha do canto
+inferior direito. O tamanho e a posição ficam guardados no navegador, então a loja abre
+do jeito que você deixou. Sem nada guardado, as janelas se ajustam para ocupar a tela toda.
+
+**No celular**, as pastas viram uma gaveta no botão de traços (☰) e os detalhes do sample
+abrem **por cima** da lista, em tela cheia, com botão de fechar.
+
 ---
 
 ## 1. Rodar na sua máquina
@@ -109,7 +116,16 @@ Em um ou dois minutos o site está em `https://SEU-USUARIO.github.io/bon-sample-
 2. Apague o conteúdo do `Código.gs` e cole tudo de [`apps-script/Codigo.gs`](apps-script/Codigo.gs).
 3. Renomeie o projeto para `Bon Sample Store` (canto superior esquerdo).
 
-### 3.2. Configurar
+### 3.2. Como o sample chega
+
+O arquivo vai **anexado no email**. O link do Drive só aparece quando o arquivo é
+grande demais para caber (o Gmail corta em 25 MB) — aí o script libera o link
+automaticamente e explica no email por que veio assim.
+
+Detalhe bom disso: enquanto o sample vai anexado, o arquivo **não precisa ser público
+no Drive**. Ele só é compartilhado se for grande demais para anexar.
+
+### 3.3. Configurar
 
 No topo do arquivo, ajuste o bloco `CONFIG`:
 
@@ -118,7 +134,6 @@ No topo do arquivo, ajuste o bloco `CONFIG`:
 | `SITE_URL` | o endereço do seu GitHub Pages, **com barra no final** |
 | `STORE_NAME` | o nome que aparece como remetente |
 | `CREDITS_PDF_ID` | o ID do PDF de créditos no Drive (pode deixar vazio por enquanto) |
-| `DELIVERY` | `'auto'` anexa arquivos pequenos e manda link para os grandes |
 | `LOG_SHEET_ID` | ID de uma planilha, se quiser registro dos downloads |
 | `ADMIN_TOKEN` | troque por qualquer senha difícil |
 
@@ -129,7 +144,7 @@ https://drive.google.com/file/d/1JVmSrhaeawLz-z6B9c3bLZv9lYxlCVmC/view
                                └──────── este pedaço ────────┘
 ```
 
-### 3.3. Autorizar
+### 3.4. Autorizar
 
 No editor, escolha a função **`testarEnvio`** e clique em **Executar**.
 O Google vai pedir permissão — é normal, o script é seu:
@@ -140,7 +155,7 @@ Isso aparece porque o app é particular e não passou pela revisão do Google.
 Depois de autorizar, `testarEnvio` manda o primeiro sample do catálogo
 para o seu próprio email. Se ele chegar, está tudo certo.
 
-### 3.4. Publicar como web app
+### 3.5. Publicar como web app
 
 1. **Implantar → Nova implantação**
 2. Tipo: **App da Web**
@@ -148,7 +163,7 @@ para o seu próprio email. Se ele chegar, está tudo certo.
 4. Quem pode acessar: **Qualquer pessoa** ← precisa ser este
 5. **Implantar** e copie a URL, que termina em `/exec`
 
-### 3.5. Colar a URL no site
+### 3.6. Colar a URL no site
 
 Em [`data/config.js`](data/config.js):
 
@@ -162,7 +177,7 @@ Faça commit, suba, e o botão de download passa a enviar email de verdade.
 > ✏️ → Versão: Nova versão*. Se criar uma implantação nova do zero, a URL muda e você
 > precisa atualizar o `config.js`.
 
-### 3.6. Limpeza automática (opcional)
+### 3.7. Limpeza automática (opcional)
 
 No editor: **Acionadores** (o reloginho) → **Adicionar acionador** →
 função `limparContadoresAntigos`, baseado em tempo, diário. Isso apaga os
@@ -170,7 +185,7 @@ contadores de limite diário de dias anteriores.
 
 ---
 
-### 3.7. Ligar com o site do BONBAP
+### 3.8. Ligar com o site do BONBAP
 
 **Do site de samples para o BONBAP:** preencha em [`data/config.js`](data/config.js):
 

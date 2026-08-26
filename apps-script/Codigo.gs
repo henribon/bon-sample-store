@@ -31,13 +31,9 @@ var CONFIG = {
      Cole aqui o ID do arquivo no Drive (deixe vazio para não anexar). */
   CREDITS_PDF_ID: '',
 
-  /* Como entregar o sample:
-       'link'       -> sempre manda o link do Drive
-       'attachment' -> sempre manda o arquivo anexado
-       'auto'       -> anexa se for pequeno, senão manda link  (recomendado) */
-  DELIVERY: 'auto',
-
-  /* Acima deste tamanho, 'auto' manda link em vez de anexo */
+  /* O sample vai ANEXADO no email. O link do Drive só entra quando o
+     arquivo é grande demais para caber — o Gmail corta em 25 MB.
+     Enquanto vai anexado, o arquivo nem precisa ser público no Drive. */
   ATTACH_MAX_MB: 20,
 
   /* Planilha de log (opcional). Cole o ID da planilha. */
@@ -183,129 +179,185 @@ function limparCacheDoCatalogo() {
 
 function enviarSample(email, sample) {
   var arquivo = DriveApp.getFileById(sample.driveFileId);
+  var tamanhoMB = arquivo.getSize() / (1024 * 1024);
+  var linkVer = 'https://drive.google.com/file/d/' + sample.driveFileId + '/view';
 
-  /* deixa o arquivo acessível por link (não aparece em busca do Drive) */
+  /* A regra é anexar. Só cai no link quando não cabe no email. */
+  var modo = tamanhoMB <= CONFIG.ATTACH_MAX_MB ? 'anexo' : 'link';
+
+  var creditos = null;
+  if (CONFIG.CREDITS_PDF_ID) {
+    try { creditos = DriveApp.getFileById(CONFIG.CREDITS_PDF_ID).getBlob(); }
+    catch (err) { /* segue sem o PDF */ }
+  }
+
+  function montarOpcoes(comoVai) {
+    var anexos = [];
+    if (comoVai === 'anexo') anexos.push(arquivo.getBlob());
+    if (creditos) anexos.push(creditos);
+
+    var opcoes = {
+      name: CONFIG.STORE_NAME,
+      htmlBody: montarEmail(sample, comoVai, linkVer),
+      attachments: anexos
+    };
+    if (CONFIG.REPLY_TO) opcoes.replyTo = CONFIG.REPLY_TO;
+    return opcoes;
+  }
+
+  function enviar(comoVai) {
+    MailApp.sendEmail(email, 'Seu sample: ' + sample.name,
+                      corpoTexto(sample, comoVai, linkVer), montarOpcoes(comoVai));
+  }
+
+  if (modo === 'anexo') {
+    try {
+      enviar('anexo');
+      return { modo: 'anexo' };
+    } catch (err) {
+      /* passou do limite do Gmail: reenvia como link */
+      modo = 'link';
+    }
+  }
+
+  /* Só agora o arquivo precisa ser acessível por link. */
   try {
     arquivo.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
   } catch (err) {
-    /* se a conta não permitir mudar o compartilhamento, segue com anexo */
+    throw new Error('O arquivo é grande demais para anexar e eu não consegui ' +
+                    'liberar o link dele no Drive. Avise o dono da loja.');
   }
 
-  var tamanhoMB = arquivo.getSize() / (1024 * 1024);
-  var modo = CONFIG.DELIVERY;
-  if (modo === 'auto') modo = tamanhoMB <= CONFIG.ATTACH_MAX_MB ? 'anexo' : 'link';
-  else if (modo === 'attachment') modo = 'anexo';
-
-  var linkDownload = 'https://drive.google.com/uc?export=download&id=' + sample.driveFileId;
-  var linkVer = 'https://drive.google.com/file/d/' + sample.driveFileId + '/view';
-
-  var anexos = [];
-  if (modo === 'anexo') {
-    try {
-      anexos.push(arquivo.getBlob());
-    } catch (err) {
-      modo = 'link';   // arquivo grande demais para anexar
-    }
-  }
-  if (CONFIG.CREDITS_PDF_ID) {
-    try {
-      anexos.push(DriveApp.getFileById(CONFIG.CREDITS_PDF_ID).getBlob());
-    } catch (err) { /* segue sem o PDF */ }
-  }
-
-  var opcoes = {
-    name: CONFIG.STORE_NAME,
-    htmlBody: montarEmail(sample, modo, linkDownload, linkVer),
-    attachments: anexos
-  };
-  if (CONFIG.REPLY_TO) opcoes.replyTo = CONFIG.REPLY_TO;
-
-  MailApp.sendEmail(email, 'Seu sample: ' + sample.name, corpoTexto(sample, linkVer), opcoes);
-
-  return { modo: modo };
+  enviar('link');
+  return { modo: 'link' };
 }
 
-function corpoTexto(sample, link) {
+function corpoTexto(sample, modo, link) {
   return sample.name + '\n\n' +
-    'Baixar: ' + link + '\n\n' +
-    'A única condição de uso: dá os créditos quando usar. ' +
-    'O PDF em anexo explica como.\n\n' + CONFIG.STORE_NAME;
+    (modo === 'anexo'
+      ? 'O arquivo está anexado neste email.'
+      : 'O arquivo é grande demais para anexar, então está aqui: ' + link) + '\n\n' +
+    'A única condição de uso: dê os créditos quando usar.\n\n' +
+    CONFIG.STORE_NAME + '\n' + CONFIG.SITE_URL;
 }
 
-function montarEmail(sample, modo, linkDownload, linkVer) {
+/* ---------------------------------------------------------------
+   O email é de propósito simples: fundo claro, uma coluna, tabelas.
+   Cliente de email não é navegador — nada de flex, grid ou CSS externo.
+   --------------------------------------------------------------- */
+function montarEmail(sample, modo, linkVer) {
   var laranja = '#ff8a00';
-  var info = [
-    ['BPM', sample.bpm],
-    ['TOM', sample.key],
-    ['ESCALA', sample.scale],
-    ['FORMATO', sample.format]
-  ].filter(function (r) { return r[1] && r[1] !== '—'; });
+  var tinta = '#18181b';
+  var suave = '#71717a';
+  var borda = '#e7e7ea';
 
-  var celulas = info.map(function (r) {
-    return '<td style="padding:8px 12px;background:#1c1c20;border:1px solid #2e2e34;' +
-      'border-radius:4px;font-family:monospace">' +
-      '<div style="font-size:9px;letter-spacing:1.5px;color:#77777f">' + escapar(r[0]) + '</div>' +
-      '<div style="font-size:16px;color:' + laranja + '">' + escapar(r[1]) + '</div></td>' +
-      '<td style="width:6px"></td>';
+  /* linha de informações: só o que existe */
+  var dados = [
+    ['BPM', sample.bpm],
+    ['TOM', sample.key && sample.key !== '—'
+            ? sample.key + (sample.scale === 'Menor' ? 'm' : '') : null],
+    ['DURAÇÃO', sample.duration],
+    ['ARQUIVO', sample.format]
+  ].filter(function (d) { return d[1] && d[1] !== '—'; });
+
+  var celulas = dados.map(function (d) {
+    return '<td style="padding:0 22px 0 0;vertical-align:top">' +
+             '<div style="font-size:11px;letter-spacing:.07em;color:#a1a1aa;' +
+             'text-transform:uppercase;padding-bottom:3px">' + escapar(d[0]) + '</div>' +
+             '<div style="font-size:15px;color:' + tinta + ';font-weight:600">' +
+               escapar(d[1]) + '</div>' +
+           '</td>';
   }).join('');
 
   var blocoArquivo = modo === 'anexo'
-    ? '<p style="margin:0 0 18px;color:#b6b6c0;font-size:14px;line-height:1.6">' +
-      'O arquivo <b style="color:#fff">' + escapar(sample.name) + '</b> foi junto neste email, ' +
-      'é só salvar. Se preferir, também dá para pegar pelo Drive:</p>'
-    : '<p style="margin:0 0 18px;color:#b6b6c0;font-size:14px;line-height:1.6">' +
-      'Seu sample está no Google Drive. Clique no botão para baixar:</p>';
+    ? '<p style="margin:0;font-size:15px;line-height:1.6;color:#3f3f46">' +
+        'O arquivo está <strong>anexado neste email</strong>. É só salvar e jogar na sua DAW.' +
+      '</p>'
+    : '<p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#3f3f46">' +
+        'Esse ficou grande demais para anexar no email, então deixei no Drive:' +
+      '</p>' +
+      '<a href="' + linkVer + '" style="display:inline-block;padding:12px 22px;' +
+      'background:' + tinta + ';color:#ffffff;text-decoration:none;border-radius:8px;' +
+      'font-size:14px;font-weight:600">Baixar o arquivo</a>';
 
   return '' +
-  '<div style="margin:0;padding:24px 12px;background:#17171a;font-family:Segoe UI,Helvetica,Arial,sans-serif">' +
-  '<div style="max-width:540px;margin:0 auto;background:#26262b;border:1px solid #121215;border-radius:8px;overflow:hidden">' +
+'<div style="margin:0;padding:32px 16px;background:#f4f4f5;' +
+     'font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,Helvetica,Arial,sans-serif">' +
+
+  '<table width="100%" cellpadding="0" cellspacing="0" border="0" ' +
+         'style="max-width:520px;margin:0 auto;background:#ffffff;' +
+         'border:1px solid ' + borda + ';border-radius:14px">' +
 
     /* cabeçalho */
-    '<div style="padding:18px 24px;background:linear-gradient(90deg,#3a3a42,#2b2b31);border-bottom:1px solid #121215">' +
-      '<span style="display:inline-block;width:26px;height:26px;line-height:26px;text-align:center;' +
-      'border-radius:5px;background:' + laranja + ';color:#1a1a1c;font-weight:bold;font-size:15px">B</span>' +
-      '<span style="margin-left:10px;color:#e8e8ee;font-size:13px;letter-spacing:1.5px">' +
-      escapar(CONFIG.STORE_NAME) + '</span>' +
-    '</div>' +
+    '<tr><td style="padding:30px 32px 0">' +
+      '<table cellpadding="0" cellspacing="0" border="0"><tr>' +
+        '<td style="padding-right:9px">' +
+          '<div style="width:22px;height:22px;border-radius:6px;background:' + laranja + ';' +
+               'color:#241300;font-weight:700;font-size:13px;text-align:center;' +
+               'line-height:22px">B</div>' +
+        '</td>' +
+        '<td style="font-size:12px;letter-spacing:.09em;color:#a1a1aa;' +
+                   'text-transform:uppercase">' + escapar(CONFIG.STORE_NAME) + '</td>' +
+      '</tr></table>' +
+    '</td></tr>' +
 
-    '<div style="padding:26px 24px">' +
-      '<h1 style="margin:0 0 4px;font-size:21px;color:#fff">' + escapar(sample.name) + '</h1>' +
-      '<p style="margin:0 0 20px;font-size:12px;color:#85858e">' +
-        escapar(sample.category || '') + (sample.author ? ' · por ' + escapar(sample.author) : '') + '</p>' +
+    /* nome do sample */
+    '<tr><td style="padding:22px 32px 0">' +
+      '<h1 style="margin:0 0 4px;font-size:25px;line-height:1.25;color:' + tinta + ';' +
+                 'font-weight:600">' + escapar(sample.name) + '</h1>' +
+      '<p style="margin:0;font-size:14px;color:' + suave + '">' +
+        escapar(sample.category || '') +
+        (sample.author ? ' · por ' + escapar(sample.author) : '') + '</p>' +
+    '</td></tr>' +
 
-      (celulas ? '<table cellpadding="0" cellspacing="0" style="margin-bottom:22px"><tr>' + celulas + '</tr></table>' : '') +
+    /* dados técnicos */
+    (celulas
+      ? '<tr><td style="padding:24px 32px 0">' +
+          '<table cellpadding="0" cellspacing="0" border="0"><tr>' + celulas + '</tr></table>' +
+        '</td></tr>'
+      : '') +
 
-      blocoArquivo +
+    /* arquivo */
+    '<tr><td style="padding:24px 32px 0">' + blocoArquivo + '</td></tr>' +
 
-      '<a href="' + linkVer + '" style="display:inline-block;padding:13px 26px;' +
-      'background:' + laranja + ';color:#22160a;text-decoration:none;border-radius:4px;' +
-      'font-weight:bold;font-size:13px;letter-spacing:.5px">BAIXAR O SAMPLE</a>' +
+    /* créditos */
+    '<tr><td style="padding:26px 32px 0">' +
+      '<table width="100%" cellpadding="0" cellspacing="0" border="0" ' +
+             'style="background:#fdf8f2;border-radius:10px">' +
+        '<tr><td style="padding:18px 20px;border-left:3px solid ' + laranja + ';' +
+                       'border-radius:10px">' +
+          '<div style="font-size:15px;font-weight:600;color:' + tinta + ';' +
+                      'padding-bottom:7px">A única regra: dê os créditos</div>' +
+          '<div style="font-size:14px;line-height:1.6;color:#52525b">' +
+            'O sample é seu, de graça, inclusive para uso comercial. Em troca eu só peço ' +
+            'que você me credite onde der: descrição do vídeo, Spotify, post, o que for. ' +
+            (CONFIG.CREDITS_PDF_ID
+              ? 'O PDF em anexo mostra como.'
+              : '') +
+          '</div>' +
+        '</td></tr>' +
+      '</table>' +
+    '</td></tr>' +
 
-      '<p style="margin:12px 0 24px;font-size:11px;color:#67676f">' +
-        'Link direto, se preferir: <a href="' + linkDownload + '" style="color:#8fd0ff">' +
-        'download imediato</a></p>' +
-
-      /* créditos */
-      '<div style="padding:16px 18px;background:rgba(255,138,0,.09);border:1px solid #7a4506;border-radius:5px">' +
-        '<div style="font-size:13px;color:' + laranja + ';font-weight:bold;margin-bottom:6px">A única regra: créditos</div>' +
-        '<div style="font-size:13px;color:#b6b6c0;line-height:1.6">' +
-          'Esse sample é de graça, inclusive para uso comercial. Em troca eu só peço que você ' +
-          '<b style="color:#fff">dê os créditos</b> onde der: descrição do vídeo, Spotify, post, o que for. ' +
-          (CONFIG.CREDITS_PDF_ID ? 'O PDF em anexo explica direitinho como fazer isso.' : '') +
-        '</div>' +
-      '</div>' +
-
-      '<p style="margin:22px 0 0;font-size:12px;color:#85858e;line-height:1.6">' +
+    /* rodapé */
+    '<tr><td style="padding:26px 32px 28px">' +
+      '<div style="border-top:1px solid ' + borda + ';padding-top:20px;' +
+                  'font-size:14px;line-height:1.6;color:' + suave + '">' +
         'Fez alguma coisa com ele? Me manda, eu quero muito ouvir.<br>' +
-        'Mais samples em <a href="' + CONFIG.SITE_URL + '" style="color:#8fd0ff">' +
-        escapar(CONFIG.SITE_URL) + '</a></p>' +
-    '</div>' +
+        '<a href="' + CONFIG.SITE_URL + '" style="color:' + tinta + ';font-weight:500">' +
+          'Mais samples aqui</a>' +
+      '</div>' +
+    '</td></tr>' +
 
-    '<div style="padding:14px 24px;background:#1c1c20;border-top:1px solid #121215;' +
-    'font-size:11px;color:#57575f">Você recebeu este email porque pediu este sample no site. ' +
-    'Não guardo sua lista de emails para nada além do registro dos downloads.</div>' +
+  '</table>' +
 
-  '</div></div>';
+  '<p style="max-width:520px;margin:16px auto 0;font-size:12px;line-height:1.5;' +
+            'color:#a1a1aa;text-align:center">' +
+    'Você recebeu este email porque pediu este sample no site.<br>' +
+    'Não uso seu endereço para mais nada além do registro do download.' +
+  '</p>' +
+
+'</div>';
 }
 
 function escapar(s) {

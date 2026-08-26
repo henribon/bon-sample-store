@@ -623,25 +623,7 @@ body{
   .rack-h-name{ width:214px; }
   .ch-tags{ display:none; }
 }
-@media (max-width: 900px){
-  body{ overflow:auto; }
-  #toolbar{ flex-wrap:wrap; height:auto; padding:6px; }
-  .tb-sep, .tb-cpu, .tb-vol{ display:none; }
-  #desktop{ flex-direction:column; height:auto; }
-  #browser{ width:100%; }
-  .br-tree{ display:flex; flex-wrap:wrap; max-height:110px; }
-  .br-node{ flex:0 0 auto; }
-  #workspace{ overflow:visible; padding:10px; }
-  .fl-window{ position:static !important; width:auto !important; margin-bottom:12px; }
-  .fl-titlebar{ cursor:default; }
-  .rack-list{ max-height:none; }
-  .rack-header{ display:none; }
-  .channel{ flex-wrap:wrap; }
-  .ch-name{ width:auto; flex:1; min-width:130px; }
-  .ch-wave{ order:5; flex:1 0 100%; }
-  .pr-cols{ flex-direction:column; }
-  .pr-dir{ width:auto; align-self:stretch; }
-}
+
 
 /* selo dos itens de vitrine */
 .ch-demo{
@@ -778,12 +760,151 @@ body{
 .kb-escala .kb{ height:52px; }
 .kb.readonly .kb-key{ cursor:default; pointer-events:none; }
 
-@media (max-width: 900px){
-  .pitch-topo{ flex-direction:column; gap:12px; }
-  .pitch-cx{ width:100%; }
-}
+
 
 /* volta para o site principal, no rodapé da janela Sobre */
 .sobre-volta{ margin:14px 0 0 !important; padding-top:12px; border-top:1px solid var(--line-dark); }
 .sobre-volta a{ color:var(--sel-2); text-decoration:none; font-size:12px; }
 .sobre-volta a:hover{ text-decoration:underline; }
+
+/* =========================================================
+   JANELAS REDIMENSIONÁVEIS
+   ========================================================= */
+.fl-window.redimensionavel{ display:flex; flex-direction:column; }
+.fl-window.redimensionavel .fl-titlebar{ flex:none; }
+.fl-window.redimensionavel .fl-window-body{
+  flex:1; min-height:0;
+  display:flex; flex-direction:column;
+}
+.fl-window.redimensionavel .rack-list{ flex:1; min-height:0; max-height:none; }
+.fl-window.redimensionavel .piano-body{ overflow-y:auto; }
+
+/* alcinha do canto, no estilo do FL */
+.fl-resize{
+  position:absolute; right:0; bottom:0;
+  width:17px; height:17px; z-index:6;
+  cursor:nwse-resize;
+  background:repeating-linear-gradient(
+    -45deg,
+    transparent 0 2px,
+    rgba(255,255,255,.24) 2px 3px,
+    transparent 3px 5px
+  );
+  border-bottom-right-radius:4px;
+}
+.fl-resize:hover{
+  background:repeating-linear-gradient(
+    -45deg,
+    transparent 0 2px,
+    var(--sel-2) 2px 3px,
+    transparent 3px 5px
+  );
+}
+
+/* =========================================================
+   BOTÃO DE PASTAS (só no celular)
+   ========================================================= */
+.tb-menu{
+  display:none;
+  width:34px; height:30px; padding:0 8px; cursor:pointer;
+  flex-direction:column; justify-content:center; gap:4px;
+  border:1px solid var(--line-dark); border-radius:4px;
+  background:linear-gradient(#55555c,#3d3d43);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14);
+  margin-right:8px;
+}
+.tb-menu span{
+  display:block; height:2px; border-radius:1px;
+  background:#d6d6dc; transition:transform .18s, opacity .18s;
+}
+.tb-menu[aria-expanded="true"] span:nth-child(1){ transform:translateY(6px) rotate(45deg); }
+.tb-menu[aria-expanded="true"] span:nth-child(2){ opacity:0; }
+.tb-menu[aria-expanded="true"] span:nth-child(3){ transform:translateY(-6px) rotate(-45deg); }
+
+#brFundo{
+  position:fixed; inset:0; z-index:199;
+  background:rgba(8,8,10,.6);
+}
+
+/* =========================================================
+   CELULAR
+   ========================================================= */
+@media (max-width: 900px){
+  body{ overflow:auto; }
+
+  #toolbar{ flex-wrap:wrap; height:auto; padding:7px 8px; gap:0; }
+  .tb-menu{ display:flex; }
+  .tb-sep, .tb-cpu, .tb-vol, .tb-windows{ display:none; }
+  .tb-group{ padding:0 6px; }
+  .tb-logo{ flex:1; }
+  .lcd-panel{ order:3; width:100%; padding:7px 2px 2px; gap:6px; }
+  .lcd{ flex:1; min-width:0; }
+  .site-link{ margin-right:0; font-size:8.5px; padding:6px 8px; }
+
+  #desktop{ display:block; height:auto; }
+
+  /* ---- pastas viram gaveta ---- */
+  #browser{
+    position:fixed; left:0; top:0; bottom:0; z-index:200;
+    width:min(268px, 82vw);
+    transform:translateX(-100%);
+    transition:transform .22s ease;
+    box-shadow:6px 0 26px rgba(0,0,0,.6);
+    border-right:1px solid var(--line-dark);
+  }
+  #browser.aberto{ transform:none; }
+  .br-tree{ max-height:none; }
+  .br-node{ padding:11px 12px; font-size:13px; }
+
+  /* ---- área de trabalho vira uma coluna só ---- */
+  #workspace{ overflow:visible; padding:10px; background:none; }
+
+  .fl-window{
+    position:static !important;
+    width:auto !important; height:auto !important;
+    margin-bottom:12px;
+  }
+  .fl-titlebar{ cursor:default; }
+  .fl-resize{ display:none; }
+  .rack-header{ display:none; }
+  .fl-window.redimensionavel .rack-list{ max-height:none; }
+
+  /* ---- detalhes abrem por cima, não embaixo ---- */
+  #winPiano:not(.hidden){
+    position:fixed !important;
+    /* o !important é preciso: as janelas ganham z-index inline ao virem
+       para a frente, e no celular isso deixaria o overlay por baixo */
+    inset:0; z-index:150 !important;
+    margin:0; border:none; border-radius:0;
+    display:flex; flex-direction:column;
+  }
+  #winPiano .fl-titlebar{ height:44px; flex:none; padding:0 6px 0 12px; }
+  #winPiano .fl-title{ font-size:13px; }
+  #winPiano .fl-x{ width:34px; height:30px; font-size:14px; }
+  #winPiano .piano-body{ flex:1; min-height:0; overflow-y:auto; padding:12px; }
+  #winPiano .pr-cols{ flex-direction:column; }
+  #winPiano .pr-dir{ width:auto; }
+  #winPiano .pr-onda{ height:110px; }
+
+  /* ---- linhas de sample maiores para o dedo ---- */
+  .channel{ flex-wrap:wrap; gap:9px; padding:9px 10px; }
+  .ch-name{ width:auto; flex:1; min-width:120px; padding:9px; }
+  .ch-play, .ch-dl{ width:34px; height:34px; }
+  .ch-wave{ order:5; flex:1 0 100%; height:44px; }
+  .ch-meta{ order:4; }
+  .m-bpm, .m-key{ width:48px; }
+  .ch-tags{ display:none; }
+
+  .pitch-topo{ flex-direction:column; gap:12px; }
+  .pitch-cx{ width:100%; }
+  .pt-tick{ height:30px; }
+  .pitch-box{ height:48px; }
+}
+
+@media (max-width: 420px){
+  .fl-logo-text{ display:none; }
+  .m-bpm, .m-key{ width:44px; font-size:12px; }
+}
+
+/* trava o rolar do fundo quando algo cobre a tela no celular */
+body.detalhes-abertos, body.gaveta-aberta{ overflow:hidden; }
