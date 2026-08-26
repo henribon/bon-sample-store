@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Painel — BON SAMPLE STORE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/fl.css">
+<link rel="stylesheet" href="assets/css/admin.css">
+<link rel="icon" href="assets/favicon.svg">
+</head>
+<body class="admin">
+
+<!-- ============ BARRA SUPERIOR ============ -->
+<header id="toolbar">
+  <div class="tb-group tb-logo">
+    <div class="fl-logo">
+      <span class="fl-logo-mark">B</span>
+      <span class="fl-logo-text">BON <b>SAMPLE STORE</b></span>
+    </div>
+  </div>
+
+  <div class="tb-sep"></div>
+
+  <div class="tb-group">
+    <span class="painel-tag">PAINEL</span>
+  </div>
+
+  <div class="tb-sep"></div>
+
+  <div class="tb-group repo-info">
+    <span class="repo-label">REPOSITÓRIO</span>
+    <span class="repo-nome" id="repoNome">—</span>
+  </div>
+
+  <div class="tb-spacer"></div>
+
+  <div class="tb-group tb-acoes">
+    <span class="pendente hidden" id="pendente">
+      <b id="pendenteN">0</b> alteração(ões) não salva(s)
+    </span>
+    <button class="fl-btn primary" id="btnSalvar" disabled
+            data-hint="Grava as alterações no GitHub. O site atualiza em ~1 minuto.">SALVAR</button>
+    <a class="fl-btn ghost" href="index.html" target="_blank" rel="noopener"
+       data-hint="Abrir a loja numa aba nova">VER A LOJA</a>
+    <button class="fl-btn ghost" id="btnSair" data-hint="Apagar o token deste navegador">SAIR</button>
+  </div>
+</header>
+
+<div id="hintbar">
+  <span class="hint-led"></span>
+  <span id="hintText">Painel de administração. As alterações só vão para o ar quando você clicar em SALVAR.</span>
+</div>
+
+<!-- ============ CORPO ============ -->
+<main id="painel">
+
+  <nav class="abas" id="abas">
+    <button class="aba active" data-aba="samples">SAMPLES <span class="aba-n" id="nSamples">0</span></button>
+    <button class="aba" data-aba="pastas">PASTAS <span class="aba-n" id="nPastas">0</span></button>
+    <button class="aba" data-aba="novo">+ NOVO SAMPLE</button>
+    <button class="aba" data-aba="downloads">DOWNLOADS</button>
+  </nav>
+
+  <!-- ---------- SAMPLES ---------- -->
+  <section class="painel-sec" id="secSamples">
+    <div class="sec-topo">
+      <input type="search" id="buscaAdmin" class="campo" placeholder="filtrar por nome, tom, tag...">
+      <span class="sec-dica">Use <b>▲▼</b> para reordenar · <b>editar</b> abre os campos · o site só muda depois do SALVAR</span>
+    </div>
+    <div class="lista-admin" id="listaSamples"></div>
+  </section>
+
+  <!-- ---------- PASTAS ---------- -->
+  <section class="painel-sec hidden" id="secPastas">
+    <div class="sec-topo">
+      <input type="text" id="novaPasta" class="campo" placeholder="nome da pasta nova (ex.: Drumkits)">
+      <button class="fl-btn" id="btnCriarPasta">CRIAR PASTA</button>
+    </div>
+    <p class="sec-nota">As pastas são as categorias que aparecem no browser da esquerda da loja.
+      Renomear uma pasta muda a categoria de todos os samples dentro dela.</p>
+    <div class="lista-admin" id="listaPastas"></div>
+  </section>
+
+  <!-- ---------- NOVO SAMPLE ---------- -->
+  <section class="painel-sec hidden" id="secNovo">
+    <div class="dropzone" id="dropzone" tabindex="0" role="button"
+         aria-label="Escolher arquivo de áudio">
+      <div class="dz-ico">♪</div>
+      <div class="dz-titulo">Arraste o arquivo de áudio aqui</div>
+      <div class="dz-sub">ou clique para escolher · WAV, MP3, FLAC, AIFF</div>
+      <input type="file" id="arquivo" accept="audio/*,.wav,.aiff,.aif,.flac" hidden>
+    </div>
+
+    <div class="analise hidden" id="analise">
+      <div class="an-passos" id="anPassos"></div>
+    </div>
+
+    <div class="form-novo hidden" id="formNovo">
+      <div class="fn-onda" id="fnOnda"><canvas></canvas><span class="wave-head"></span></div>
+      <div class="fn-preview">
+        <button class="fl-btn" id="btnOuvir">OUVIR O PREVIEW</button>
+        <label class="fn-qual" id="fnQualCaixa">
+          <span class="campo-label">QUALIDADE DO PREVIEW</span>
+          <select id="fQualidade" class="campo">
+            <option value="24000">24 kHz — arquivo menor</option>
+            <option value="32000" selected>32 kHz — equilibrado</option>
+            <option value="44100">44.1 kHz — melhor som</option>
+          </select>
+        </label>
+        <span class="fn-tam" id="fnTam"></span>
+      </div>
+
+      <div class="fn-grade">
+        <label class="campo-bloco wide">
+          <span class="campo-label">NOME NO SITE</span>
+          <input type="text" id="fNome" class="campo">
+        </label>
+
+        <label class="campo-bloco">
+          <span class="campo-label">PASTA</span>
+          <select id="fCategoria" class="campo"></select>
+        </label>
+
+        <label class="campo-bloco">
+          <span class="campo-label">TIPO</span>
+          <select id="fTipo" class="campo">
+            <option value="melody">melodia</option>
+            <option value="pluck">pluck / violão</option>
+            <option value="808">808 / baixo</option>
+            <option value="kick">kick</option>
+            <option value="snare">snare</option>
+            <option value="clap">clap</option>
+            <option value="hat">hi-hat</option>
+            <option value="perc">percussão</option>
+            <option value="vocal">vocal</option>
+            <option value="fx">FX</option>
+          </select>
+        </label>
+
+        <label class="campo-bloco">
+          <span class="campo-label">BPM</span>
+          <input type="number" id="fBpm" class="campo" min="40" max="300">
+        </label>
+
+        <label class="campo-bloco">
+          <span class="campo-label">TOM</span>
+          <select id="fTom" class="campo"></select>
+        </label>
+
+        <label class="campo-bloco">
+          <span class="campo-label">ESCALA</span>
+          <select id="fEscala" class="campo">
+            <option value="Menor">Menor</option>
+            <option value="Maior">Maior</option>
+            <option value="—">não se aplica</option>
+          </select>
+        </label>
+
+        <label class="campo-bloco">
+          <span class="campo-label">COR NO RACK</span>
+          <input type="color" id="fCor" class="campo campo-cor" value="#ff8a00">
+        </label>
+
+        <label class="campo-bloco wide">
+          <span class="campo-label">LINK DO ARQUIVO NO GOOGLE DRIVE</span>
+          <input type="text" id="fDrive" class="campo"
+                 placeholder="cole o link inteiro do Drive — eu extraio o ID">
+          <span class="campo-ajuda" id="fDriveOk"></span>
+        </label>
+
+        <label class="campo-bloco wide">
+          <span class="campo-label">TAGS (separadas por vírgula)</span>
+          <input type="text" id="fTags" class="campo" placeholder="brass, cinematico, loop">
+        </label>
+
+        <label class="campo-bloco wide">
+          <span class="campo-label">DESCRIÇÃO</span>
+          <textarea id="fDesc" class="campo" rows="3"
+                    placeholder="conta de onde veio, como foi gravado, onde encaixa..."></textarea>
+        </label>
+      </div>
+
+      <div class="fn-detectado" id="fnDetectado"></div>
+
+      <div class="fn-acoes">
+        <button class="fl-btn ghost" id="btnCancelarNovo">Cancelar</button>
+        <button class="fl-btn primary" id="btnPublicar">PUBLICAR SAMPLE</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- DOWNLOADS ---------- -->
+  <section class="painel-sec hidden" id="secDownloads">
+    <div class="sec-topo">
+      <button class="fl-btn" id="btnAtualizarDl">ATUALIZAR</button>
+      <span class="sec-dica" id="dlResumo">Lista de quem pediu samples, vinda do log do Apps Script.</span>
+    </div>
+    <div class="lista-admin" id="listaDownloads"></div>
+  </section>
+
+</main>
+
+<!-- ============ LOGIN ============ -->
+<div id="login">
+  <div class="fl-window login-caixa">
+    <div class="fl-titlebar">
+      <span class="tb-icon dl"></span>
+      <span class="fl-title">Entrar no painel</span>
+    </div>
+    <div class="fl-window-body login-corpo">
+      <p class="login-intro">
+        O painel grava direto no seu repositório do GitHub. Para isso ele precisa
+        de um <b>token de acesso</b>, que fica guardado só neste navegador.
+      </p>
+
+      <label class="campo-bloco">
+        <span class="campo-label">REPOSITÓRIO</span>
+        <input type="text" id="lgRepo" class="campo" placeholder="seu-usuario/bon-sample-store">
+      </label>
+
+      <label class="campo-bloco">
+        <span class="campo-label">TOKEN DO GITHUB</span>
+        <input type="password" id="lgToken" class="campo" placeholder="github_pat_..."
+               autocomplete="off" spellcheck="false">
+      </label>
+
+      <details class="login-ajuda">
+        <summary>Como criar o token (uma vez só)</summary>
+        <ol>
+          <li>Abra <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a></li>
+          <li>Em <b>Token name</b>, escreva <code>painel sample store</code></li>
+          <li>Em <b>Expiration</b>, escolha o prazo que preferir</li>
+          <li>Em <b>Repository access</b>, marque <b>Only select repositories</b> e escolha o <code>bon-sample-store</code></li>
+          <li>Em <b>Permissions → Repository permissions</b>, ache <b>Contents</b> e mude para <b>Read and write</b></li>
+          <li>Clique em <b>Generate token</b> e copie o código que aparece</li>
+        </ol>
+        <p class="login-aviso">
+          Esse token dá acesso de escrita a esse repositório. Ele fica guardado neste
+          navegador e nunca é enviado para nenhum lugar além do próprio GitHub.
+          Se usar um computador compartilhado, clique em SAIR quando terminar.
+        </p>
+      </details>
+
+      <div class="login-acoes">
+        <button class="fl-btn primary wide" id="btnEntrar">ENTRAR</button>
+      </div>
+      <div class="dl-status" id="lgStatus"></div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="hidden"></div>
+
+<script src="data/config.js"></script>
+<script src="assets/js/admin.js"></script>
+</body>
+</html>

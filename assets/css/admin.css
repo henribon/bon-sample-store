@@ -1,0 +1,377 @@
+/* =========================================================
+   admin.css — painel de administração
+   (usa os tokens do fl.css; aqui só o que é do painel)
+   ========================================================= */
+
+body.admin{
+  overflow:auto;
+  user-select:text;
+}
+body.admin #toolbar{ position:sticky; top:0; }
+body.admin #hintbar{ position:sticky; top:var(--h-toolbar); }
+
+.painel-tag{
+  font-size:9px; letter-spacing:.2em; color:#22160a;
+  padding:5px 10px; border-radius:3px;
+  background:linear-gradient(var(--accent-2), var(--accent));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4);
+}
+
+.repo-info{ flex-direction:column; align-items:flex-start !important; gap:1px !important; }
+.repo-label{ font-size:7.5px; letter-spacing:.16em; color:var(--txt-dim); }
+.repo-nome{
+  font-family:"Share Tech Mono", monospace; font-size:12px; color:#8fd6ff;
+}
+
+.tb-acoes{ gap:9px !important; }
+.pendente{
+  font-size:10.5px; color:var(--accent-2);
+  padding:4px 9px; border-radius:3px;
+  background:var(--accent-soft, rgba(255,138,0,.1));
+  border:1px solid var(--accent-dim);
+}
+.pendente b{ font-family:"Share Tech Mono",monospace; font-size:12px; }
+
+/* ================= LAYOUT ================= */
+#painel{
+  max-width:1080px;
+  margin:0 auto;
+  padding:22px 20px 70px;
+}
+
+.abas{
+  display:flex; gap:4px; flex-wrap:wrap;
+  border-bottom:1px solid var(--line-dark);
+  margin-bottom:20px;
+}
+.aba{
+  display:flex; align-items:center; gap:7px;
+  padding:10px 16px; cursor:pointer;
+  font:600 10px/1 "Segoe UI",sans-serif; letter-spacing:.12em;
+  color:#a9a9b2;
+  border:1px solid var(--line-dark); border-bottom:none;
+  border-radius:4px 4px 0 0;
+  background:linear-gradient(#3a3a41,#2e2e34);
+  margin-bottom:-1px;
+}
+.aba:hover{ color:var(--txt-bright); }
+.aba.active{
+  color:var(--sel-2);
+  background:linear-gradient(#46464f,#37373e);
+  border-bottom:1px solid #37373e;
+  box-shadow:inset 0 2px 0 var(--sel);
+}
+.aba-n{
+  font-family:"Share Tech Mono",monospace; font-size:11px;
+  padding:1px 6px; border-radius:9px;
+  background:#1c1c20; border:1px solid var(--line-dark); color:var(--txt-dim);
+}
+.aba.active .aba-n{ color:var(--sel-2); }
+
+.sec-topo{
+  display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+  margin-bottom:14px;
+}
+.sec-topo .campo{ flex:1; min-width:200px; max-width:340px; }
+.sec-dica{ font-size:11px; color:var(--txt-dim); }
+.sec-dica b{ color:var(--accent); }
+.sec-nota{
+  font-size:11.5px; color:var(--txt-dim); line-height:1.6;
+  margin:0 0 14px; max-width:70ch;
+}
+
+/* ================= CAMPOS ================= */
+.campo{
+  width:100%; padding:8px 10px;
+  font:12px/1.3 "Segoe UI",sans-serif; color:var(--txt);
+  border:1px solid var(--line-dark); border-radius:3px;
+  background:#1a1a1e;
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.7);
+  outline:none;
+}
+.campo:focus{
+  border-color:var(--accent);
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.7), 0 0 0 2px rgba(255,138,0,.16);
+}
+textarea.campo{ resize:vertical; font-family:"Segoe UI",sans-serif; line-height:1.55; }
+select.campo{ cursor:pointer; }
+.campo-cor{ padding:2px; height:32px; cursor:pointer; }
+
+.campo-bloco{ display:flex; flex-direction:column; gap:5px; min-width:0; }
+.campo-label{ font-size:8px; letter-spacing:.15em; color:var(--txt-dim); }
+.campo-ajuda{ font-size:10px; color:var(--txt-dim); min-height:12px; }
+.campo-ajuda.ok{ color:var(--led); font-family:"Share Tech Mono",monospace; }
+
+/* interruptor ligado/desligado */
+.liga{ display:inline-flex; align-items:center; cursor:pointer; height:32px; }
+.liga input{ position:absolute; opacity:0; width:0; height:0; }
+.liga span{
+  width:38px; height:20px; border-radius:11px; position:relative;
+  background:#26262c; border:1px solid var(--line-dark);
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.6);
+  transition:background .15s;
+}
+.liga span::after{
+  content:""; position:absolute; left:2px; top:2px;
+  width:14px; height:14px; border-radius:50%;
+  background:#82828e; transition:transform .15s, background .15s;
+}
+.liga input:checked + span{ background:linear-gradient(var(--accent-2), var(--accent)); }
+.liga input:checked + span::after{ transform:translateX(18px); background:#22160a; }
+.liga input:focus-visible + span{ box-shadow:0 0 0 2px rgba(255,138,0,.4); }
+
+/* ================= LISTAS ================= */
+.lista-admin{ display:flex; flex-direction:column; gap:4px; }
+
+.linha{
+  display:flex; align-items:center; gap:11px;
+  padding:8px 11px; border-radius:3px;
+  background:linear-gradient(#3a3a41,#323238);
+  border:1px solid #26262b;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
+}
+.linha:hover{ background:linear-gradient(#42424a,#38383f); }
+.linha.fora{ opacity:.55; }
+
+.l-ordem{ display:flex; flex-direction:column; gap:1px; flex:none; }
+.l-mini{
+  width:18px; height:13px; padding:0; cursor:pointer; font-size:7px; line-height:1;
+  color:#a0a0aa; border:1px solid var(--line-dark); border-radius:2px;
+  background:linear-gradient(#4a4a53,#3a3a41);
+}
+.l-mini:hover:not(:disabled){ color:var(--accent-2); }
+.l-mini:disabled{ opacity:.3; cursor:default; }
+
+.l-cor{ width:4px; height:26px; border-radius:2px; flex:none; }
+
+.l-pasta-ico{
+  width:14px; height:12px; flex:none; border-radius:2px 2px 2px 0;
+  background:linear-gradient(#d8a441,#b3801f); position:relative;
+}
+.l-pasta-ico::before{
+  content:""; position:absolute; top:-3px; left:0; width:6px; height:3px;
+  border-radius:2px 2px 0 0; background:#c3903a;
+}
+.l-pasta-nome{ max-width:280px; }
+
+.l-nome{ flex:1; min-width:0; display:flex; flex-direction:column; gap:1px; }
+.l-nome b{ font-size:12.5px; color:var(--txt-bright); font-weight:600;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.l-nome i{ font-style:normal; font-size:10px; color:var(--txt-dim); }
+
+.l-meta{
+  flex:none; width:56px; text-align:center;
+  font-family:"Share Tech Mono",monospace; font-size:12.5px; color:var(--lcd);
+  line-height:1.15;
+}
+.l-meta u{
+  display:block; text-decoration:none;
+  font-family:"Segoe UI",sans-serif; font-size:7px;
+  letter-spacing:.11em; color:#5f5f68;
+}
+
+.l-data{
+  flex:none; width:110px;
+  font-family:"Share Tech Mono",monospace; font-size:11px; color:var(--txt-dim);
+}
+
+.l-badge{
+  flex:none; font-size:9px; letter-spacing:.06em;
+  padding:3px 8px; border-radius:10px; white-space:nowrap;
+  border:1px solid;
+}
+.l-badge.ok{ color:var(--led); border-color:rgba(110,229,79,.4); background:rgba(110,229,79,.1); }
+.l-badge.aviso{ color:var(--accent-2); border-color:var(--accent-dim); background:rgba(255,138,0,.1); }
+.l-badge.off{ color:#9a9aa4; border-color:#4a4a53; background:#2a2a30; }
+
+.l-btn{
+  flex:none; padding:6px 11px; cursor:pointer;
+  font:11px/1 "Segoe UI",sans-serif; color:#c4c4cc;
+  border:1px solid var(--line-dark); border-radius:3px;
+  background:linear-gradient(#4a4a53,#3a3a41);
+}
+.l-btn:hover:not(:disabled){ background:linear-gradient(#57575f,#45454d); color:#fff; }
+.l-btn:disabled{ opacity:.35; cursor:not-allowed; }
+.l-btn.perigo:hover:not(:disabled){
+  background:linear-gradient(#d0554e,#a83a34); color:#fff; border-color:#7a2822;
+}
+
+.vazio{
+  padding:34px 20px; text-align:center;
+  font-size:12px; color:var(--txt-dim); line-height:1.6;
+}
+.vazio b{ color:var(--accent-2); }
+.vazio.erro{ color:#ff9d97; }
+.vazio code{ color:#8fd0ff; background:#1a1a1e; padding:1px 5px; border-radius:3px; }
+
+/* ================= EDITOR INLINE ================= */
+.editor{
+  padding:16px 15px 13px;
+  margin:-4px 0 4px;
+  border:1px solid var(--sel-dim); border-top:none;
+  border-radius:0 0 3px 3px;
+  background:linear-gradient(#2c2c32,#26262b);
+}
+.ed-grade{
+  display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr));
+  gap:12px; margin-bottom:13px;
+}
+.ed-grade .wide{ grid-column:1 / -1; }
+.ed-rodape{
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding-top:11px; border-top:1px solid var(--line-dark); flex-wrap:wrap;
+}
+.ed-tec{ font-size:10px; color:var(--txt-dim); }
+.ed-tec code{ color:#8fd0ff; }
+
+/* ================= NOVO SAMPLE ================= */
+.dropzone{
+  display:flex; flex-direction:column; align-items:center; gap:6px;
+  padding:48px 20px; cursor:pointer; text-align:center;
+  border:2px dashed #4a4a55; border-radius:6px;
+  background:linear-gradient(#2c2c32,#26262b);
+  transition:border-color .15s, background .15s;
+}
+.dropzone:hover, .dropzone:focus-visible, .dropzone.sobre{
+  border-color:var(--accent);
+  background:linear-gradient(rgba(255,138,0,.09), rgba(255,138,0,.03));
+  outline:none;
+}
+.dz-ico{ font-size:34px; color:var(--accent); line-height:1; }
+.dz-titulo{ font-size:14px; color:var(--txt-bright); font-weight:600; }
+.dz-sub{ font-size:11px; color:var(--txt-dim); }
+
+.analise{ margin-top:16px; }
+.an-passos{ display:flex; flex-direction:column; gap:7px; }
+.an-passo{
+  display:flex; align-items:center; gap:10px;
+  font-size:12px; color:var(--txt-dim);
+}
+.an-passo b{ color:var(--txt-bright); }
+.an-bola{
+  width:9px; height:9px; border-radius:50%; flex:none;
+  background:#4a4a53; border:1px solid var(--line-dark);
+}
+.an-passo.ok{ color:#b6b6c0; }
+.an-passo.ok .an-bola{ background:var(--led); box-shadow:0 0 7px rgba(110,229,79,.7); }
+.an-passo.erro{ color:#ff9d97; }
+.an-passo.erro .an-bola{ background:var(--red); box-shadow:0 0 7px rgba(229,69,61,.7); }
+
+.form-novo{
+  margin-top:20px; padding:17px;
+  border:1px solid var(--line-dark); border-radius:5px;
+  background:linear-gradient(#2e2e34,#28282d);
+}
+.fn-onda{
+  height:84px; margin-bottom:11px; position:relative;
+  border:1px solid var(--line-dark); border-radius:3px; overflow:hidden;
+  background:linear-gradient(#26262b,#1c1c20);
+  box-shadow:inset 0 1px 4px rgba(0,0,0,.65);
+}
+.fn-onda canvas{ display:block; width:100%; height:100%; }
+.fn-preview{ display:flex; align-items:center; gap:12px; margin-bottom:17px; }
+.fn-tam{ font-size:11px; color:var(--txt-dim); font-family:"Share Tech Mono",monospace; }
+
+.fn-grade{
+  display:grid; grid-template-columns:repeat(auto-fit, minmax(148px, 1fr));
+  gap:13px; margin-bottom:15px;
+}
+.fn-grade .wide{ grid-column:1 / -1; }
+
+.fn-detectado{
+  display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px;
+  padding:11px 13px; margin-bottom:15px;
+  border:1px solid var(--accent-dim); border-radius:3px;
+  background:linear-gradient(rgba(255,138,0,.09), rgba(255,138,0,.02));
+  font-size:11.5px; color:#b6b6c0;
+}
+.det-tit{
+  font-size:8px; letter-spacing:.15em; color:var(--accent-2);
+  width:100%;
+}
+.det-item b{ color:var(--accent-2); font-family:"Share Tech Mono",monospace; font-size:13px; }
+
+.fn-acoes{ display:flex; gap:9px; justify-content:flex-end; }
+
+/* ================= DOWNLOADS ================= */
+.pede-token{ padding:26px 20px; text-align:center; }
+.pede-token p{ font-size:12px; color:var(--txt-dim); margin:0 0 14px; line-height:1.6; }
+.pede-token code{ color:#8fd0ff; background:#1a1a1e; padding:1px 5px; border-radius:3px; }
+.pede-linha{
+  display:flex; gap:8px; justify-content:center; max-width:420px; margin:0 auto;
+}
+.pede-linha .campo{ flex:1; }
+
+/* ================= LOGIN ================= */
+#login{
+  position:fixed; inset:0; z-index:300;
+  display:grid; place-items:center; padding:20px;
+  background:
+    radial-gradient(900px 600px at 50% 0%, #2e2e34, transparent 70%),
+    rgba(12,12,14,.94);
+  overflow-y:auto;
+}
+.login-caixa{ position:relative; width:min(460px, 100%); }
+.login-caixa .fl-titlebar{ cursor:default; }
+.login-corpo{ padding:18px 20px 20px; display:flex; flex-direction:column; gap:13px; }
+.login-intro{ margin:0; font-size:12.5px; line-height:1.62; color:#adadb6; }
+.login-intro b{ color:var(--txt-bright); }
+
+.login-ajuda{
+  border:1px solid var(--line-dark); border-radius:3px;
+  background:#232328; font-size:12px;
+}
+.login-ajuda summary{
+  padding:9px 12px; cursor:pointer; color:var(--accent-2);
+  font-size:11.5px; list-style:none;
+}
+.login-ajuda summary::-webkit-details-marker{ display:none; }
+.login-ajuda summary::before{ content:"▸ "; }
+.login-ajuda[open] summary::before{ content:"▾ "; }
+.login-ajuda ol{
+  margin:0; padding:0 14px 4px 32px;
+  display:flex; flex-direction:column; gap:6px;
+  color:#a9a9b2; line-height:1.5;
+}
+.login-ajuda li b{ color:var(--txt-bright); }
+.login-ajuda code{
+  font-family:"Share Tech Mono",monospace; color:#8fd0ff;
+  background:#1a1a1e; padding:1px 5px; border-radius:3px;
+}
+.login-aviso{
+  margin:10px 14px 12px; padding:10px 12px;
+  border:1px solid var(--accent-dim); border-radius:3px;
+  background:rgba(255,138,0,.08);
+  font-size:11px; line-height:1.55; color:#b6b6c0;
+}
+.login-acoes{ margin-top:3px; }
+
+/* ================= TOAST ================= */
+#toast{
+  position:fixed; left:50%; bottom:26px; transform:translateX(-50%);
+  z-index:400; max-width:min(520px, calc(100vw - 32px));
+  padding:12px 18px; border-radius:5px;
+  font-size:12.5px; line-height:1.5;
+  border:1px solid; box-shadow:0 8px 28px rgba(0,0,0,.55);
+}
+#toast.ok{ background:#1f2e1a; border-color:rgba(110,229,79,.45); color:#c3f5b4; }
+#toast.erro{ background:#2e1c1a; border-color:rgba(229,69,61,.45); color:#ffb8b2; }
+#toast b{ color:#fff; }
+
+/* ================= RESPONSIVO ================= */
+@media (max-width: 820px){
+  #toolbar{ flex-wrap:wrap; height:auto; padding:7px; }
+  body.admin #toolbar, body.admin #hintbar{ position:static; }
+  .tb-sep, .repo-info{ display:none; }
+  .tb-acoes{ width:100%; justify-content:flex-end; }
+  #painel{ padding:16px 12px 60px; }
+  .linha{ flex-wrap:wrap; gap:8px; }
+  .l-nome{ flex:1 0 100%; order:-1; }
+  .l-meta{ width:48px; }
+  .l-data{ width:auto; }
+}
+
+/* seletor de qualidade do preview */
+.fn-qual{ display:flex; flex-direction:column; gap:4px; min-width:180px; }
+.fn-qual .campo{ padding:6px 8px; font-size:11px; }
+.fn-tam b{ color:var(--accent-2); }

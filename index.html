@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BON SAMPLE STORE — Samples gratuitos</title>
+<meta name="description" content="Samples, melodias e drumkits gratuitos. Escute na página e receba o arquivo original no seu email.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/fl.css">
+<link rel="icon" href="assets/favicon.svg">
+</head>
+<body>
+
+<!-- ============ BARRA SUPERIOR ============ -->
+<header id="toolbar">
+  <div class="tb-group tb-logo">
+    <div class="fl-logo">
+      <span class="fl-logo-mark">B</span>
+      <span class="fl-logo-text">BON <b>SAMPLE STORE</b></span>
+    </div>
+  </div>
+
+  <div class="tb-sep"></div>
+
+  <div class="tb-group tb-transport">
+    <button class="tp-btn" id="btnPlay" data-hint="Tocar / parar o sample selecionado (Espaço)" aria-label="Tocar">
+      <svg viewBox="0 0 16 16"><path d="M4 2.5l9 5.5-9 5.5z"/></svg>
+    </button>
+    <button class="tp-btn" id="btnStop" data-hint="Parar" aria-label="Parar">
+      <svg viewBox="0 0 16 16"><rect x="3.5" y="3.5" width="9" height="9" rx="1"/></svg>
+    </button>
+    <button class="tp-btn tp-loop" id="btnLoop" data-hint="Repetir o sample sem parar" aria-label="Repetir">
+      <svg viewBox="0 0 16 16"><path d="M4 5h6V3l3 3-3 3V7H5v3H3V6a1 1 0 011-1zm8 6H6v2l-3-3 3-3v2h5V6h2v4a1 1 0 01-1 1z"/></svg>
+    </button>
+  </div>
+
+  <div class="tb-sep"></div>
+
+  <!-- painel de informação do sample selecionado -->
+  <div class="tb-group lcd-panel">
+    <div class="lcd lcd-pos" data-hint="Tempo do sample que está tocando">
+      <span class="lcd-val" id="posVal">0:00</span>
+      <span class="lcd-unit" id="durVal">/ 0:00</span>
+    </div>
+    <div class="lcd" data-hint="BPM do sample selecionado">
+      <span class="lcd-val" id="bpmVal">—</span>
+      <span class="lcd-unit">BPM</span>
+    </div>
+    <div class="lcd" data-hint="Tom do sample selecionado">
+      <span class="lcd-val" id="keyVal">—</span>
+      <span class="lcd-unit">TOM</span>
+    </div>
+    <div class="tb-vol" data-hint="Volume — arraste para cima/baixo">
+      <span class="knob" id="masterKnob"><i></i></span>
+      <span class="tb-vol-label">VOL</span>
+    </div>
+  </div>
+
+  <div class="tb-sep"></div>
+
+  <div class="tb-group tb-windows">
+    <button class="win-btn active" data-window="rack" data-hint="Mostrar/esconder a lista de samples">SAMPLES</button>
+    <button class="win-btn" data-window="piano" data-hint="Mostrar/esconder os detalhes do sample">DETALHES</button>
+    <button class="win-btn" data-window="about" data-hint="Como funciona o download e os créditos">SOBRE</button>
+  </div>
+
+  <div class="tb-spacer"></div>
+
+  <a class="win-btn site-link hidden" id="siteLink" target="_blank" rel="noopener"
+     data-hint="Voltar para o site do BONBAP">&#8592; BONBAP.COM.BR</a>
+
+  <div class="tb-group tb-cpu">
+    <span class="cpu-label">SAMPLES</span>
+    <span class="cpu-val" id="sampleCount">0</span>
+  </div>
+</header>
+
+<div id="hintbar">
+  <span class="hint-led"></span>
+  <span id="hintText">Clique na forma de onda para ouvir. Clique no nome para ver os detalhes e testar outros tons.</span>
+</div>
+
+<!-- ============ CORPO ============ -->
+<main id="desktop">
+
+  <aside id="browser">
+    <div class="br-title">BROWSER</div>
+    <div class="br-search">
+      <input type="search" id="searchInput" placeholder="buscar sample..." data-hint="Filtrar por nome, tom, BPM ou tag">
+    </div>
+    <nav class="br-tree" id="browserTree"></nav>
+    <div class="br-foot">
+      <div class="br-foot-line"><b id="filterCount">0</b> itens visíveis</div>
+      <div class="br-foot-line dim">100% gratuito · só peço os créditos</div>
+    </div>
+  </aside>
+
+  <section id="workspace">
+
+    <!-- ---------- CHANNEL RACK ---------- -->
+    <div class="fl-window" id="winRack" style="left:24px; top:16px; width:756px;">
+      <div class="fl-titlebar" data-drag="winRack">
+        <span class="tb-icon rack"></span>
+        <span class="fl-title">Samples</span>
+        <span class="fl-title-dim" id="rackSubtitle"></span>
+        <span class="fl-win-btns">
+          <button class="fl-x" data-close="rack" data-hint="Fechar a lista">✕</button>
+        </span>
+      </div>
+      <div class="fl-window-body">
+        <div class="rack-header">
+          <div class="rack-h-name">SAMPLE</div>
+          <div class="rack-h-wave">FORMA DE ONDA</div>
+          <div class="rack-h-meta">BPM / TOM</div>
+        </div>
+        <div class="rack-list" id="rackList"></div>
+        <div class="rack-footer">
+          <span class="rack-tip">Clique na onda para ouvir de qualquer ponto · <b>↓</b> recebe o arquivo original por email</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ---------- PIANO ROLL / DETALHES ---------- -->
+    <div class="fl-window hidden" id="winPiano" style="left:150px; top:392px; width:800px;">
+      <div class="fl-titlebar" data-drag="winPiano">
+        <span class="tb-icon piano"></span>
+        <span class="fl-title">Detalhes do sample</span>
+        <span class="fl-title-dim" id="pianoSubtitle">— nenhum sample selecionado</span>
+        <span class="fl-win-btns">
+          <button class="fl-x" data-close="piano" data-hint="Fechar">✕</button>
+        </span>
+      </div>
+      <div class="fl-window-body piano-body" id="pianoBody">
+        <div class="si-empty">Clique no nome de um sample na lista ao lado.</div>
+      </div>
+    </div>
+
+    <!-- ---------- SOBRE ---------- -->
+    <div class="fl-window hidden" id="winAbout" style="left:180px; top:110px; width:560px;">
+      <div class="fl-titlebar" data-drag="winAbout">
+        <span class="tb-icon info"></span>
+        <span class="fl-title">Sobre / créditos</span>
+        <span class="fl-win-btns">
+          <button class="fl-x" data-close="about">✕</button>
+        </span>
+      </div>
+      <div class="fl-window-body about-body">
+        <h3>Todos os samples aqui são de graça.</h3>
+        <p>Sem assinatura, sem paywall, sem pegadinha. Você escuta na página, escolhe,
+        coloca seu email e recebe o arquivo original em alta qualidade direto na caixa
+        de entrada.</p>
+        <h4>A única regra: <span class="accent">créditos</span></h4>
+        <p>Se usou, dá o crédito. Na descrição do vídeo, no Spotify, no post, onde der.
+        Junto do email vai um PDF explicando como creditar direitinho.</p>
+        <ul class="about-list">
+          <li>Uso comercial <b>liberado</b></li>
+          <li>Não revenda o sample cru como se fosse seu</li>
+          <li>Manda o link da música pronta, eu quero ouvir</li>
+        </ul>
+        <p class="dim">O que você ouve aqui é um preview. O que chega no seu email
+        é o arquivo original, sem perda.</p>
+        <p class="sobre-volta">
+          <a href="https://bonbap.com.br" target="_blank" rel="noopener">&#8592; voltar para bonbap.com.br</a>
+        </p>
+      </div>
+    </div>
+
+  </section>
+</main>
+
+<!-- ============ MODAL DE DOWNLOAD ============ -->
+<div id="modalOverlay" class="hidden">
+  <div class="fl-window fl-modal" id="dlModal" role="dialog" aria-modal="true" aria-labelledby="dlTitle">
+    <div class="fl-titlebar">
+      <span class="tb-icon dl"></span>
+      <span class="fl-title" id="dlTitle">Baixar sample</span>
+      <span class="fl-win-btns"><button class="fl-x" id="dlClose">✕</button></span>
+    </div>
+    <div class="fl-window-body modal-body">
+
+      <div class="dl-sample">
+        <span class="dl-led"></span>
+        <div class="dl-sample-meta">
+          <div class="dl-sample-name" id="dlSampleName">—</div>
+          <div class="dl-sample-sub" id="dlSampleSub">—</div>
+        </div>
+      </div>
+
+      <form id="dlForm" novalidate>
+        <label class="fld">
+          <span class="fld-label">SEU EMAIL</span>
+          <input type="email" id="dlEmail" required placeholder="voce@email.com" autocomplete="email">
+        </label>
+
+        <div class="hp" aria-hidden="true">
+          <label>Não preencha<input type="text" id="dlCompany" tabindex="-1" autocomplete="off"></label>
+        </div>
+
+        <div class="disclaimer">
+          <label class="chk">
+            <input type="checkbox" id="dlAgree" required>
+            <span class="chk-box"></span>
+            <span class="chk-text">
+              Eu me comprometo a <b>dar os créditos</b> ao usar este sample.
+              <a href="docs/creditos.pdf" target="_blank" rel="noopener" id="creditsLink">ver o PDF de créditos</a>
+            </span>
+          </label>
+        </div>
+
+        <div class="dl-actions">
+          <button type="button" class="fl-btn ghost" id="dlCancel">Cancelar</button>
+          <button type="submit" class="fl-btn primary" id="dlSubmit">ENVIAR PARA MEU EMAIL</button>
+        </div>
+
+        <div class="dl-status" id="dlStatus"></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="data/config.js"></script>
+<script src="assets/js/synth.js"></script>
+<script src="assets/js/audio.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
